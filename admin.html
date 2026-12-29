@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Product Admin | Primeton Uniforms</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+  <header class="admin-top"><a href="index.html" class="admin-brand">Primeton Uniforms <span>Product Admin</span></a><div id="session-actions"></div></header>
+  <main class="admin-shell">
+    <section id="login-view" class="admin-panel login-panel">
+      <div class="admin-kicker">SECURE ACCESS</div><h1>Admin sign in</h1><p>Use an account that has been granted product admin access.</p>
+      <form id="login-form"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="admin-primary" type="submit">Sign in</button></form>
+      <div class="admin-message" id="login-message" role="status"></div>
+    </section>
+    <section id="dashboard-view" hidden>
+      <div class="admin-heading"><div><div class="admin-kicker">CATALOG</div><h1>Products</h1><p>Manage the products shown on your website.</p></div><button id="new-product" class="admin-primary">+ Add product</button></div>
+      <div class="admin-toolbar"><input id="admin-search" placeholder="Search products or IDs" type="search"><select id="admin-filter"><option value="all">All products</option><option value="active">Active</option><option value="inactive">Hidden</option><option value="featured">Featured</option></select><span id="product-total"></span></div>
+      <div id="admin-message" class="admin-message" role="status"></div>
+      <div class="admin-table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="product-rows"></tbody></table></div>
+    </section>
+  </main>
+
+  <dialog id="product-dialog" class="product-dialog">
+    <form id="product-form" method="dialog">
+      <div class="dialog-head"><div><div class="admin-kicker">PRODUCT RECORD</div><h2 id="form-title">Add product</h2></div><button type="button" id="close-dialog" class="icon-close" aria-label="Close">×</button></div>
+      <input name="id" type="hidden">
+      <div class="form-grid">
+        <label class="wide">Product name<input name="name" maxlength="180" required></label>
+        <label>Product ID<input name="productId" maxlength="40" required></label>
+        <label>Category<select name="category" required></select></label>
+        <label>Price<input name="price" type="number" min="0" step="0.01" placeholder="Leave blank"></label>
+        <label>Original price<input name="originalPrice" type="number" min="0" step="0.01" placeholder="Optional"></label>
+        <label>Stock quantity<input name="stock" type="number" min="0" step="1" value="0" required></label>
+        <label class="wide">Short description<input name="shortDescription" maxlength="240"></label>
+        <label class="wide">Description<textarea name="description" rows="4"></textarea></label>
+        <label class="wide">Fabric<input name="fabric" maxlength="180" placeholder="Please enquire"></label>
+        <label class="wide">Sizes <small>Comma separated</small><input name="sizes" placeholder="XS, S, M, L"></label>
+        <label class="wide">Specifications <small>One per line: label: value</small><textarea name="specifications" rows="3" placeholder="GSM: 180 GSM"></textarea></label>
+        <label class="wide">Product photos <small>JPG, PNG or WebP, up to 5 MB each</small><input id="image-files" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple></label>
+        <div class="wide image-previews" id="image-previews"></div>
+        <label class="check-label"><input name="featured" type="checkbox"> Featured product</label>
+        <label class="check-label"><input name="active" type="checkbox" checked> Visible on website</label>
+      </div>
+      <div class="dialog-foot"><span class="admin-message" id="save-message" role="status"></span><button type="button" id="cancel-dialog" class="admin-secondary">Cancel</button><button class="admin-primary" id="save-product" type="submit">Save product</button></div>
+    </form>
+  </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script><script src="js/data.js"></script><script src="js/store.js"></script><script src="js/admin.js"></script>
+</body>
+</html>

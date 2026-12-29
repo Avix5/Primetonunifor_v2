@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product | Primeton Uniforms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-top">
+<header id="navbar"></header>
+
+<div class="page-bar">
+  <div class="container">
+    <div class="page-bar-inner">
+      <button onclick="history.back()" style="display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--ink-3);cursor:pointer;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--ink-3)'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Back
+      </button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+    </div>
+  </div>
+</div>
+
+<div id="detail-wrap"></div>
+<div id="related-wrap"></div>
+
+<footer id="footer"></footer>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/components.js"></script>
+<script>
+  (async function () {
+  document.getElementById('detail-wrap').innerHTML = '<div class="loading-state">Loading product details…</div>';
+  await loadProducts();
+  renderNavbar('catalog');
+  renderFooter();
+  renderWAFloat();
+  renderBottomNav('catalog');
+
+  const params  = new URLSearchParams(window.location.search);
+  const product = getProductById(params.get('id'));
+
+  if (!product) {
+    document.getElementById('detail-wrap').innerHTML = `
+      <div class="container" style="text-align:center;padding:80px 0;">
+        <div style="font-size:4rem;margin-bottom:16px;">😕</div>
+        <h2 class="display-sm">Product not found</h2>
+        <p class="text-muted mt8">The product you're looking for doesn't exist.</p>
+        <a href="catalog.html" class="btn btn-black mt24">Back to Catalog</a>
+      </div>`;
+  } else {
+    document.title = `${product.name} | Primeton Uniforms`;
+    const cat = getCategoryById(product.category);
+    const gallery = product.gallery && product.gallery.length ? product.gallery : [product.image];
+
+    document.getElementById('breadcrumb').innerHTML = breadcrumbHtml([
+      {label:'Home',href:'index.html'},
+      {label:'Catalog',href:'catalog.html'},
+      {label:cat?cat.name:product.categoryLabel, href:`catalog.html?cat=${product.category}`},
+      {label:product.name}
+    ]);
+
+    document.getElementById('detail-wrap').innerHTML = `
+    <div class="container">
+      <div class="detail-layout">
+
+        <!-- Gallery -->
+        <div class="gallery-main">
+          <div class="gallery-primary" id="gallery-primary">
+            <img src="${gallery[0]}" alt="${product.name}" id="main-img">
+          </div>
+          ${gallery.length > 1 ? `
+          <div class="gallery-thumbs">
+            ${gallery.map((img,i)=>`
+              <div class="gallery-thumb ${i===0?'active':''}" onclick="switchImg(this,'${img}')" data-idx="${i}">
+                <img src="${img}" alt="View ${i+1}" loading="lazy">
+              </div>`).join('')}
+          </div>` : ''}
+        </div>
+
+        <!-- Info -->
+        <div>
+          <div class="detail-id">${product.id}</div>
+          <h1 class="detail-name">${product.name}</h1>
+          <div class="detail-cat mt8">
+            <span class="badge badge-accent">${product.categoryLabel}</span>
+          </div>
+          <p class="detail-desc">${product.description}</p>
+          ${(product.price != null || product.originalPrice != null) ? `<div class="detail-price">${product.originalPrice != null ? `<del>₹${Number(product.originalPrice).toLocaleString('en-IN')}</del> ` : ''}${product.price != null ? `₹${Number(product.price).toLocaleString('en-IN')}` : ''}</div>` : ''}
+          ${product.stock != null ? `<div class="detail-stock">${product.stock > 0 ? `${product.stock} in stock` : 'Please enquire about availability'}</div>` : ''}
+
+          <div class="fabric-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <div>
+              <div class="fabric-box-lbl">Fabric</div>
+              <div class="fabric-box-val">${product.fabric}</div>
+            </div>
+          </div>
+
+          <!-- Colour -->
+          <div style="margin-top:24px;">
+            <div class="pick-label">Colour <span id="colour-label">— ${product.colours[0].name}</span></div>
+            <div class="colour-row mt8" id="colour-row">
+              ${product.colours.map((c,i)=>`
+                <button class="colour-swatch ${i===0?'selected':''}"
+                  style="background:${c.hex};"
+                  title="${c.name}"
+                  data-colour="${c.name}"
+                  onclick="selectColour(this,'${c.name}','${c.hex}')">
+                  <span class="ck" style="color:${c.hex==='#FFFFFF'?'#111':'#fff'}">✓</span>
+                </button>`).join('')}
+            </div>
+          </div>
+
+          <!-- Size -->
+          <div style="margin-top:22px;">
+            <div class="pick-label">Size <span id="size-label"></span></div>
+            <div class="size-row mt8" id="size-row">
+              ${product.sizes.map(s=>`<button class="size-btn" data-size="${s}" onclick="selectSize(this,'${s}')">${s}</button>`).join('')}
+            </div>
+          </div>
+
+          <!-- Message -->
+          <div style="margin-top:22px;">
+            <div class="pick-label">Your Message <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink-4);font-size:.78rem;">(optional)</span></div>
+            <textarea class="msg-box" id="msg" placeholder="Quantity, delivery timeline, customisation needs…"></textarea>
+          </div>
+
+          <!-- CTAs -->
+          <div class="detail-ctas mt20">
+            <a id="wa-btn" href="#" target="_blank" rel="noreferrer" class="btn btn-wa btn-lg">
+              <svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor"><path d="M16 .5C7.44.5.5 7.44.5 16c0 2.82.74 5.47 2.03 7.77L.5 31.5l8.03-2.1A15.46 15.46 0 0016 31.5C24.56 31.5 31.5 24.56 31.5 16S24.56.5 16 .5zm0 28.3a13.26 13.26 0 01-6.76-1.85l-.49-.29-5.07 1.33 1.35-4.95-.32-.51A13.3 13.3 0 1116 28.8zm7.3-9.96c-.4-.2-2.37-1.17-2.74-1.3-.37-.14-.64-.2-.9.2s-1.03 1.3-1.27 1.57c-.23.27-.47.3-.87.1-2.37-1.18-3.93-2.12-5.5-4.8-.42-.72.42-.67 1.19-2.22.14-.27.07-.5-.04-.7-.1-.2-.9-2.17-1.24-2.97-.32-.78-.65-.67-.9-.68h-.76c-.27 0-.7.1-1.06.5s-1.4 1.37-1.4 3.33 1.44 3.86 1.64 4.13c.2.27 2.83 4.33 6.86 6.07 2.56 1.1 3.56 1.19 4.84.99.78-.12 2.37-.97 2.7-1.9.34-.95.34-1.76.24-1.93-.1-.16-.37-.27-.77-.47z"/></svg>
+              Order on WhatsApp
+            </a>
+            <a id="email-btn" href="#" class="btn btn-gold btn-lg">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Send Email Enquiry
+            </a>
+          </div>
+
+          <!-- Meta -->
+          <div class="detail-meta mt20" style="padding-top:16px;border-top:1px solid var(--line);">
+            <div class="detail-meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              Min. Order: ${product.specifications?.MOQ || '25 pieces'}
+            </div>
+            <div class="detail-meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              Pan-India Delivery
+            </div>
+            <div class="detail-meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Custom Branding Available
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Specs + Custom -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px;" id="specs-grid">
+        <div>
+          <h2 class="display-sm mb16">Specifications</h2>
+          <div class="specs-block">
+            ${Object.entries(product.specifications).map(([k,v])=>`
+              <div class="specs-row"><span class="spec-k">${k}</span><span class="spec-v">${v}</span></div>`).join('')}
+          </div>
+        </div>
+        <div>
+          <h2 class="display-sm mb16">Customisation</h2>
+          <div class="custom-grid">
+            ${[{e:'🧵',n:'Logo Embroidery',d:'Chest, sleeve or back logo in thread.'},{e:'🏷️',n:'Custom Labels',d:'Woven labels with your brand name.'},{e:'🎨',n:'Colour Matching',d:'Pantone-matched for brand consistency.'},{e:'📐',n:'Size Range',d:"XS to 5XL, custom size charts available."},{e:'✂️',n:'Design Changes',d:'Minor cut modifications on request.'}]
+              .map(o=>`<div class="custom-item"><div class="custom-em">${o.e}</div><div><div class="custom-name">${o.n}</div><div class="custom-desc">${o.d}</div></div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+    // Related
+    const related = getProductsByCategory(product.category).filter(p=>p.id!==product.id).slice(0,4);
+    if (related.length) {
+      document.getElementById('related-wrap').innerHTML = `
+        <div class="container pb80" style="margin-top:56px;">
+          <div class="sh-row">
+            <h2 class="sh">More in ${cat?cat.shortName:product.categoryLabel}</h2>
+            <a href="catalog.html?cat=${product.category}" class="btn btn-outline btn-sm">View All</a>
+          </div>
+          <div class="product-grid products-4">${related.map(productCardHtml).join('')}</div>
+        </div>`;
+    }
+
+    // State
+    let selColour = product.colours[0].name;
+    let selSize   = '';
+
+    function updateLinks() {
+      const msg = document.getElementById('msg').value;
+      document.getElementById('wa-btn').href    = buildWhatsAppURL(product, selColour, selSize);
+      document.getElementById('email-btn').href = buildEmailURL(product, selColour, selSize, msg);
+    }
+    updateLinks();
+    document.getElementById('msg').addEventListener('input', updateLinks);
+
+    window.selectColour = function(btn, name) {
+      document.querySelectorAll('.colour-swatch').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selColour = name;
+      document.getElementById('colour-label').textContent = '— ' + name;
+      updateLinks();
+    };
+    window.selectSize = function(btn, size) {
+      document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selSize = size;
+      document.getElementById('size-label').textContent = '— ' + size;
+      updateLinks();
+    };
+    window.switchImg = function(thumb, src) {
+      document.getElementById('main-img').src = src;
+      document.querySelectorAll('.gallery-thumb').forEach(t=>t.classList.remove('active'));
+      thumb.classList.add('active');
+    };
+  }
+  showProductLoadError(document.getElementById('detail-wrap'));
+  })();
+</script>
+<style>
+  @media(max-width:900px){#specs-grid{grid-template-columns:1fr!important}}
+</style>
+</body>
+</html>

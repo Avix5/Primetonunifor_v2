@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | Primeton Uniforms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-top">
+<header id="navbar"></header>
+
+<div class="page-bar"><div class="container"><nav class="breadcrumb" id="breadcrumb"></nav></div></div>
+
+<!-- Page header -->
+<div class="bg-white" style="padding:28px 0 32px;border-bottom:1px solid var(--line);">
+  <div class="container text-center">
+    <h1 class="sh">Get in Touch</h1>
+    <p class="sh-sub" style="margin:10px auto 0;">Enquire about bulk orders, fabric samples or custom manufacturing. We respond within 24 hours.</p>
+  </div>
+</div>
+
+<section class="section bg-surface">
+  <div class="container">
+    <div class="contact-layout">
+
+      <!-- Info -->
+      <div>
+        <div class="contact-info-card">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:20px;">Contact Details</h3>
+          <div class="ci-item">
+            <div class="ci-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.13 19.79 19.79 0 01.12.5a2 2 0 012-2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9a16 16 0 006.29 6.29l1.42-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+            <div><div class="ci-lbl">Phone</div><a id="ci-phone" href="#" class="ci-val"></a></div>
+          </div>
+          <div class="ci-item">
+            <div class="ci-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+            <div><div class="ci-lbl">Email</div><a id="ci-email" href="#" class="ci-val"></a></div>
+          </div>
+          <div class="ci-item">
+            <div class="ci-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div><div class="ci-lbl">Address</div><span class="ci-val" id="ci-addr"></span></div>
+          </div>
+          <div class="ci-item">
+            <div class="ci-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div><div class="ci-lbl">Hours</div><div class="ci-val">Mon–Sat: 9 AM – 6:30 PM</div><div style="font-size:.72rem;color:var(--ink-4);margin-top:1px;">Sunday: Closed</div></div>
+          </div>
+        </div>
+        <a id="wa-quick" href="#" target="_blank" rel="noreferrer" class="ci-wa">
+          <div class="ci-wa-icon">
+            <svg viewBox="0 0 32 32"><path fill="white" d="M16 .5C7.44.5.5 7.44.5 16c0 2.82.74 5.47 2.03 7.77L.5 31.5l8.03-2.1A15.46 15.46 0 0016 31.5C24.56 31.5 31.5 24.56 31.5 16S24.56.5 16 .5zm0 28.3a13.26 13.26 0 01-6.76-1.85l-.49-.29-5.07 1.33 1.35-4.95-.32-.51A13.3 13.3 0 1116 28.8zm7.3-9.96c-.4-.2-2.37-1.17-2.74-1.3-.37-.14-.64-.2-.9.2s-1.03 1.3-1.27 1.57c-.23.27-.47.3-.87.1-2.37-1.18-3.93-2.12-5.5-4.8-.42-.72.42-.67 1.19-2.22.14-.27.07-.5-.04-.7-.1-.2-.9-2.17-1.24-2.97-.32-.78-.65-.67-.9-.68h-.76c-.27 0-.7.1-1.06.5s-1.4 1.37-1.4 3.33 1.44 3.86 1.64 4.13c.2.27 2.83 4.33 6.86 6.07 2.56 1.1 3.56 1.19 4.84.99.78-.12 2.37-.97 2.7-1.9.34-.95.34-1.76.24-1.93-.1-.16-.37-.27-.77-.47z"/></svg>
+          </div>
+          <div><div class="ci-wa-title">Chat on WhatsApp</div><div class="ci-wa-sub">Usually replies within 1 hour</div></div>
+        </a>
+      </div>
+
+      <!-- Form -->
+      <div class="contact-form-card">
+        <div id="form-wrap">
+          <h2 class="display-sm mb24">Send Us an Enquiry</h2>
+          <form id="contact-form" onsubmit="submitForm(event)">
+            <div class="form-grid">
+              <div class="form-group"><label class="form-lbl">Your Name *</label><input type="text" name="name" class="form-ctrl" placeholder="Ravi Sharma" required></div>
+              <div class="form-group"><label class="form-lbl">Company / Organisation</label><input type="text" name="company" class="form-ctrl" placeholder="Sunrise International School"></div>
+              <div class="form-group"><label class="form-lbl">Email Address *</label><input type="email" name="email" class="form-ctrl" placeholder="ravi@example.com" required></div>
+              <div class="form-group"><label class="form-lbl">Phone Number</label><input type="tel" name="phone" class="form-ctrl" placeholder="+91 98765 43210"></div>
+              <div class="form-group"><label class="form-lbl">Uniform Category</label>
+                <select name="category" class="form-ctrl">
+                  <option value="">Select category…</option>
+                  <option>College &amp; School Uniforms</option>
+                  <option>Corporate Uniforms</option>
+                  <option>Industrial Uniforms</option>
+                  <option>Hospitality Uniforms</option>
+                  <option>Multiple Categories</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-lbl">Approximate Quantity</label><input type="text" name="quantity" class="form-ctrl" placeholder="e.g. 200 pieces"></div>
+              <div class="form-group full"><label class="form-lbl">Message *</label><textarea name="message" class="form-ctrl" rows="4" placeholder="Describe your requirement — fabric preference, customisation, delivery timeline…" required></textarea></div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-black btn-lg">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  Send via Email
+                </button>
+                <button type="button" class="btn btn-wa btn-lg" onclick="sendWA()">
+                  <svg width="17" height="17" viewBox="0 0 32 32" fill="currentColor"><path d="M16 .5C7.44.5.5 7.44.5 16c0 2.82.74 5.47 2.03 7.77L.5 31.5l8.03-2.1A15.46 15.46 0 0016 31.5C24.56 31.5 31.5 24.56 31.5 16S24.56.5 16 .5zm0 28.3a13.26 13.26 0 01-6.76-1.85l-.49-.29-5.07 1.33 1.35-4.95-.32-.51A13.3 13.3 0 1116 28.8zm7.3-9.96c-.4-.2-2.37-1.17-2.74-1.3-.37-.14-.64-.2-.9.2s-1.03 1.3-1.27 1.57c-.23.27-.47.3-.87.1-2.37-1.18-3.93-2.12-5.5-4.8-.42-.72.42-.67 1.19-2.22.14-.27.07-.5-.04-.7-.1-.2-.9-2.17-1.24-2.97-.32-.78-.65-.67-.9-.68h-.76c-.27 0-.7.1-1.06.5s-1.4 1.37-1.4 3.33 1.44 3.86 1.64 4.13c.2.27 2.83 4.33 6.86 6.07 2.56 1.1 3.56 1.19 4.84.99.78-.12 2.37-.97 2.7-1.9.34-.95.34-1.76.24-1.93-.1-.16-.37-.27-.77-.47z"/></svg>
+                  Send via WhatsApp
+                </button>
+              </div>
+              <p class="form-note">Both buttons pre-fill your enquiry. No data is stored on this website.</p>
+            </div>
+          </form>
+        </div>
+        <div id="form-success" style="display:none;" class="form-success">
+          <div class="fs-icon">✅</div>
+          <div class="fs-title">Email Client Opened!</div>
+          <p class="fs-desc">Your enquiry is pre-filled in your email client. Click Send to submit it to our team.</p>
+          <button class="btn btn-black" onclick="document.getElementById('form-success').style.display='none';document.getElementById('form-wrap').style.display='block';">Send Another Enquiry</button>
+        </div>
+        <div class="map-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p>Plot 14, Industrial Estate, Sector 5</p>
+          <small>Pune – 411 019, Maharashtra, India</small>
+          <a href="https://maps.google.com/?q=Pune+Industrial+Estate+Sector+5" target="_blank" rel="noreferrer">Open in Google Maps →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="footer"></footer>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/components.js"></script>
+<script>
+  (async function () {
+  await loadProducts();
+  renderNavbar('contact');
+  renderFooter();
+  renderWAFloat();
+  renderBottomNav('contact');
+  document.getElementById('breadcrumb').innerHTML = breadcrumbHtml([{label:'Home',href:'index.html'},{label:'Contact Us'}]);
+
+  document.getElementById('ci-phone').href = `tel:${BUSINESS.phone}`;
+  document.getElementById('ci-phone').textContent = BUSINESS.phone;
+  document.getElementById('ci-email').href = `mailto:${BUSINESS.email}`;
+  document.getElementById('ci-email').textContent = BUSINESS.email;
+  document.getElementById('ci-addr').textContent = BUSINESS.address;
+  document.getElementById('wa-quick').href = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent('Hello! I would like to enquire about uniform manufacturing.')}`;
+
+  window.getFormData = function () {
+    const f = document.getElementById('contact-form');
+    return { name:f.name.value, company:f.company.value, email:f.email.value, phone:f.phone.value, category:f.category.value, quantity:f.quantity.value, message:f.message.value };
+  }
+  window.submitForm = function (e) {
+    e.preventDefault();
+    const d = getFormData();
+    const subj = `Uniform Enquiry from ${d.name}${d.company?' – '+d.company:''}`;
+    const body = `Name: ${d.name}\nCompany: ${d.company||'N/A'}\nEmail: ${d.email}\nPhone: ${d.phone||'N/A'}\nCategory: ${d.category||'Not specified'}\nQuantity: ${d.quantity||'Not specified'}\n\nMessage:\n${d.message}`;
+    window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    document.getElementById('form-wrap').style.display = 'none';
+    document.getElementById('form-success').style.display = 'block';
+  }
+  window.sendWA = function () {
+    const d = getFormData();
+    const msg = `Hello Primeton Uniforms,\n\nMy name is ${d.name}${d.company?' from '+d.company:''}.\n\nCategory: ${d.category||'Not specified'}\nQuantity: ${d.quantity||'Not specified'}\n\n${d.message||'Please share details about your uniform options and pricing.'}\n\nContact: ${d.email||''} ${d.phone||''}`;
+    window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+  })();
+</script>
+</body>
+</html>

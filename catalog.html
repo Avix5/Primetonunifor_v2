@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalog | Primeton Uniforms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-top">
+<header id="navbar"></header>
+
+<!-- Page bar -->
+<div class="page-bar">
+  <div class="container">
+    <div class="page-bar-inner">
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+    </div>
+  </div>
+</div>
+
+<!-- Page title + chip filters -->
+<div class="bg-white" style="border-bottom:1px solid var(--line);padding:16px 0 0;">
+  <div class="container">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+      <div>
+        <h1 class="display-sm" id="page-title">All Uniforms</h1>
+        <p class="body-sm text-muted mt4" id="page-desc"></p>
+      </div>
+      <span class="body-xs text-muted" id="count-label"></span>
+    </div>
+    <!-- Horizontal chip filter -->
+    <div class="chip-row" id="chip-row">
+      <button class="chip active" data-cat="all" onclick="filterCat('all',this)">All</button>
+    </div>
+  </div>
+</div>
+
+<div class="container pb80">
+  <div class="catalog-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <div class="sidebar-heading">Categories</div>
+        <button class="sidebar-btn active" data-cat="all" onclick="filterCat('all',this)">
+          All Products <span class="sidebar-count" id="s-count-all"></span>
+        </button>
+        <div id="sidebar-cats"></div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="catalog-main">
+      <div class="filter-bar">
+        <div class="search-field">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="s-input" placeholder="Search products, fabrics, IDs…" oninput="onSearch(this.value)" autocomplete="off">
+        </div>
+        <select class="sort-sel" id="sort-sel" onchange="renderGrid()">
+          <option value="default">Default</option>
+          <option value="az">Name A–Z</option>
+          <option value="za">Name Z–A</option>
+        </select>
+      </div>
+
+      <div class="results-bar">
+        <div class="results-count" id="results-count"></div>
+        <button id="clear-btn" onclick="clearSearch()" style="display:none;font-size:.78rem;font-weight:600;color:var(--accent);">✕ Clear search</button>
+      </div>
+
+      <div id="grid-output"></div>
+
+      <!-- Cat overview shown on "all" with no search -->
+      <div id="cat-overview" style="display:none;margin-top:56px;">
+        <div class="sh-row"><h2 class="sh">Browse by Category</h2></div>
+        <div class="cat-grid" id="cat-overview-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/components.js"></script>
+<script>
+  (async function () {
+  document.getElementById('grid-output').innerHTML = '<div class="loading-state">Loading uniforms…</div>';
+  await loadProducts();
+  renderNavbar('catalog');
+  renderFooter();
+  renderWAFloat();
+  renderBottomNav('catalog');
+
+  let currentCat = 'all', currentQ = '';
+
+  // Sidebar + chips
+  document.getElementById('s-count-all').textContent = PRODUCTS.length;
+  const chipRow  = document.getElementById('chip-row');
+  const sideDiv  = document.getElementById('sidebar-cats');
+
+  CATEGORIES.forEach(cat => {
+    const count = PRODUCTS.filter(p => p.category === cat.id).length;
+    // chip
+    const ch = document.createElement('button');
+    ch.className = 'chip'; ch.dataset.cat = cat.id;
+    ch.innerHTML = `${cat.icon} ${cat.shortName}`;
+    ch.onclick = () => filterCat(cat.id, ch);
+    chipRow.appendChild(ch);
+    // sidebar btn
+    sideDiv.innerHTML += `<button class="sidebar-btn" data-cat="${cat.id}" onclick="filterCat('${cat.id}',this)"><span class="s-icon">${cat.icon}</span>${cat.shortName}<span class="sidebar-count">${count}</span></button>`;
+  });
+
+  // Read URL
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('cat'))    { currentCat = params.get('cat'); }
+  if (params.get('search')) { currentQ = params.get('search'); document.getElementById('s-input').value = currentQ; }
+  activateButtons(currentCat);
+  updateHeader();
+  renderGrid();
+
+  function activateButtons(cat) {
+    document.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+  }
+
+  function filterCat(cat, btn) {
+    currentCat = cat; currentQ = '';
+    document.getElementById('s-input').value = '';
+    activateButtons(cat);
+    updateHeader();
+    renderGrid();
+    const url = new URL(window.location);
+    cat === 'all' ? url.searchParams.delete('cat') : url.searchParams.set('cat', cat);
+    url.searchParams.delete('search');
+    window.history.replaceState({}, '', url);
+  }
+
+  function onSearch(val) { currentQ = val; renderGrid(); }
+
+  function clearSearch() {
+    currentQ = ''; document.getElementById('s-input').value = '';
+    document.getElementById('clear-btn').style.display = 'none';
+    renderGrid();
+  }
+
+  function updateHeader() {
+    if (currentCat === 'all') {
+      document.getElementById('page-title').textContent = 'All Uniforms';
+      document.getElementById('page-desc').textContent = '';
+      document.getElementById('breadcrumb').innerHTML = breadcrumbHtml([{label:'Home',href:'index.html'},{label:'Catalog'}]);
+    } else {
+      const cat = getCategoryById(currentCat);
+      document.getElementById('page-title').textContent = cat.name;
+      document.getElementById('page-desc').textContent = cat.description;
+      document.getElementById('breadcrumb').innerHTML = breadcrumbHtml([{label:'Home',href:'index.html'},{label:'Catalog',href:'catalog.html'},{label:cat.name}]);
+    }
+  }
+
+  function renderGrid() {
+    let list = [...PRODUCTS];
+    if (currentCat !== 'all') list = list.filter(p => p.category === currentCat);
+    if (currentQ) {
+      const q = currentQ.toLowerCase();
+      list = list.filter(p =>
+        p.name.toLowerCase().includes(q) || p.shortDescription.toLowerCase().includes(q) ||
+        p.categoryLabel.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.fabric.toLowerCase().includes(q)
+      );
+    }
+    const sort = document.getElementById('sort-sel').value;
+    if (sort === 'az') list.sort((a,b)=>a.name.localeCompare(b.name));
+    if (sort === 'za') list.sort((a,b)=>b.name.localeCompare(a.name));
+
+    document.getElementById('count-label').textContent = `${list.length} product${list.length!==1?'s':''}`;
+    document.getElementById('results-count').innerHTML = currentQ
+      ? `Showing <strong>${list.length}</strong> results for "<strong>${currentQ}</strong>"`
+      : `<strong>${list.length}</strong> product${list.length!==1?'s':''}`;
+    document.getElementById('clear-btn').style.display = currentQ ? 'block' : 'none';
+
+    const out = document.getElementById('grid-output');
+    if (!list.length) {
+      out.innerHTML = `<div class="empty-state"><div class="e-icon">🔍</div><h3>No products found</h3><p>Try a different search term or browse all categories.</p><button class="btn btn-black" onclick="clearSearch()">View All Products</button></div>`;
+    } else {
+      out.innerHTML = `<div class="product-grid products-3">${list.map(productCardHtml).join('')}</div>`;
+    }
+
+    const ov = document.getElementById('cat-overview');
+    if (currentCat === 'all' && !currentQ) {
+      ov.style.display = 'block';
+      document.getElementById('cat-overview-grid').innerHTML = CATEGORIES.map(categoryCardHtml).join('');
+    } else { ov.style.display = 'none'; }
+  }
+  window.filterCat = filterCat;
+  window.onSearch = onSearch;
+  window.clearSearch = clearSearch;
+  showProductLoadError(document.getElementById('grid-output'));
+  })();
+</script>
+</body>
+</html>
